@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Axdrel Payment Checker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Inter,Roboto,Arial,sans-serif;color:#0f172a;background:#f1f5f9;font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.logo i{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#f97316,#7c3aed);display:inline-block;flex:none}
+.pill{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;display:inline-block}
+.g{background:#dcfce7;color:#15803d}.y{background:#fef3c7;color:#b45309}.r{background:#fee2e2;color:#b91c1c}.b{background:#dbeafe;color:#1d4ed8}.n{background:#e2e8f0;color:#334155}.p{background:#ede9fe;color:#6d28d9}
+.btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:9px;font-weight:700;background:#e2e8f0;border:0;white-space:nowrap}
+.btn:hover{filter:brightness(.96)}.btn:disabled{opacity:.5;cursor:default}
+.btn.dark{background:#0f1b33;color:#fff}.btn.or{background:#f97316;color:#fff}.btn.sm{padding:6px 10px;font-size:13px}.btn.link{background:none;padding:4px 6px;color:#1d4ed8}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px}
+.mut{color:#64748b;font-size:12.5px}
+.ok{color:#15803d;font-weight:700}.bad{color:#b91c1c;font-weight:700}.warn{color:#b45309;font-weight:700}
+input[type=text],input[type=password],input[type=date],input[type=search],textarea,select{border:1px solid #cbd5e1;border-radius:9px;padding:10px 12px;background:#fff;width:100%}
+textarea{min-height:70px;resize:vertical}
+label.f{display:block;color:#64748b;font-size:12.5px;margin:12px 0 5px}
+.err{background:#fee2e2;color:#991b1b;border-radius:9px;padding:10px 12px;margin-top:12px}
+.note{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;color:#334155;font-size:13px;line-height:1.5}
+.warnbox{background:#fef3c7;border:1px solid #fcd34d;border-radius:10px;padding:9px 12px;color:#78350f;font-size:13px}
+/* login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f1b33,#1e2c4a 60%,#3b1f5c)}
+#login .card{width:440px;padding:32px;border-radius:18px}
+/* shell */
+#app{display:flex;flex-direction:column;height:100vh}
+.top{height:58px;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;padding:0 20px;gap:12px;flex:none}
+.sp{flex:1}
+.av{width:32px;height:32px;border-radius:50%;background:#1e293b;color:#fff;display:grid;place-items:center;font-weight:700}
+.body{flex:1;display:flex;min-height:0}
+.side{width:220px;background:#0f1b33;color:#cbd5e1;padding:16px 10px;flex:none;display:flex;flex-direction:column;gap:4px}
+.side a{padding:11px 14px;border-radius:8px;font-weight:600;display:flex;justify-content:space-between;color:#cbd5e1;text-decoration:none;cursor:pointer}
+.side a.on{background:#1e2c4a;color:#fff}.side a:hover{background:#18264a}
+.side .cnt{background:#f97316;color:#fff;border-radius:999px;font-size:11px;padding:1px 8px}
+.side .foot{margin-top:auto;font-size:12px;color:#94a3b8;padding:12px;border:1px dashed #334155;border-radius:8px;line-height:1.5}
+.main{flex:1;padding:22px 26px;overflow:auto;display:flex;flex-direction:column;gap:16px;min-width:0}
+h1{font-size:24px}h3{font-size:16px}
+.sub{color:#64748b;margin-top:4px}
+.row{display:flex;gap:12px;align-items:center}
+.tiles{display:grid;gap:12px;grid-template-columns:repeat(5,1fr)}
+.tile{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:13px 15px;border-left:4px solid;cursor:pointer;text-align:left}
+.tile .l{color:#64748b;font-size:12.5px}.tile .v{font-size:26px;font-weight:700;margin-top:3px}.tile .s{font-size:12px;color:#64748b;margin-top:2px}
+.tile.sel{outline:2px solid #0f1b33}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;color:#64748b;font-weight:600;padding:9px 10px;border-bottom:1px solid #e2e8f0;white-space:nowrap;position:sticky;top:0;background:#fff}
+td{padding:9px 10px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+td.d{white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover td{background:#f8fafc}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{padding:7px 13px;border-radius:999px;border:1px solid #e2e8f0;background:#fff;font-weight:600}
+.tab.on{background:#0f1b33;color:#fff;border-color:#0f1b33}
+.steps{display:flex;gap:10px}
+.step{flex:1;display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;font-weight:600}
+.step b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#e2e8f0;color:#334155;font-size:13px;flex:none}
+.step.done b{background:#dcfce7;color:#15803d}
+.step small{display:block;font-weight:400;color:#64748b;font-size:12px}
+.drop{border:2px dashed #cbd5e1;border-radius:12px;padding:22px;text-align:center;color:#64748b;background:#f8fafc;cursor:pointer}
+.drop.over{border-color:#f97316;background:#fff7ed}
+.file{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #f1f5f9}
+.pdf{width:34px;height:40px;border-radius:6px;background:#fee2e2;color:#b91c1c;font-size:10px;font-weight:800;display:grid;place-items:center;flex:none}
+.scroll{overflow:auto;min-height:0}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:560px;max-width:95vw;background:#fff;box-shadow:-10px 0 30px #0002;padding:22px;overflow:auto;z-index:20}
+.shade{position:fixed;inset:0;background:#0f172a33;z-index:19}
+.chk{width:18px;height:18px;accent-color:#15803d;cursor:pointer}
+.mark{background:#fde68a;border-radius:3px;padding:0 2px}
+.empty{padding:40px;text-align:center;color:#64748b}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #fff8;border-top-color:#fff;border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.kv td{padding:6px 0;border:0}.kv td:first-child{color:#64748b;width:130px}
+</style></head>
+<body>
+
+<section id="login" class="hidden">
+  <div class="card">
+    <div class="logo" style="font-size:20px"><i></i>Axdrel Payment Checker</div>
+    <p class="sub" style="margin:10px 0 8px">Proof-checks the bank and card payments booked in the CRM against your bank statements. Read-only: it never changes anything in the CRM.</p>
+    <form id="loginForm" autocomplete="off">
+      <div id="step1">
+        <label class="f">CRM address</label><input type="text" id="crmUrl">
+        <label class="f">Username (same as the online CRM)</label><input type="text" id="username" autocomplete="username">
+        <label class="f">Password</label><input type="password" id="password" autocomplete="current-password">
+      </div>
+      <div id="step2" class="hidden">
+        <p class="note" style="margin-top:14px">Hello <b id="pinName"></b>. Enter your 4-digit login code, the same one you use in the CRM.</p>
+        <label class="f">Login code</label><input type="password" id="pin" inputmode="numeric" maxlength="8" autocomplete="one-time-code">
+      </div>
+      <div id="loginErr" class="err hidden"></div>
+      <button class="btn dark" id="loginBtn" style="width:100%;justify-content:center;padding:13px;margin-top:18px">Sign in</button>
+      <button type="button" class="btn link hidden" id="backBtn" style="margin-top:8px">‹ Back</button>
+    </form>
+    <div class="row" style="margin-top:16px;gap:8px;flex-wrap:wrap"><span class="pill p">Admin accounts only</span><span class="pill n">Runs on this PC</span><span class="pill g">Read-only</span></div>
+  </div>
+</section>
+
+<section id="app" class="hidden">
+  <div class="top"><div class="logo"><i></i>Axdrel Payment Checker</div><span class="sp"></span>
+    <span class="pill g">CRM connected · read-only</span><span class="pill n" id="pullInfo"></span>
+    <div class="av" id="avatar"></div><b id="userName"></b><span class="pill p">Admin</span>
+    <button class="btn sm" id="logoutBtn">Log out</button></div>
+  <div class="body">
+    <nav class="side">
+      <a data-page="new">New check</a>
+      <a data-page="statements">Bank statements</a>
+      <a data-page="results">Results <span class="cnt hidden" id="navCnt"></span></a>
+      <a data-page="history">History</a>
+      <div class="foot">Offline program on this PC.<br>Nothing is ever written to the CRM.<br><span id="ver"></span></div>
+    </nav>
+    <div class="main" id="main"></div>
+  </div>
+</section>
+<div id="overlay"></div>
+
+<script>
+'use strict';
+const TOKEN = new URLSearchParams(location.hash.slice(1)).get('t') || sessionStorage.getItem('pc_t') || '';
+if (TOKEN) { sessionStorage.setItem('pc_t', TOKEN); history.replaceState(null, '', '/'); }
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = c => { const n = c < 0; const a = Math.abs(c); return (n ? '-' : '') + Math.floor(a / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + String(a % 100).padStart(2, '0'); };
+const money = (cur, c) => `${cur} ${fmt(c)}`;
+const sums = s => Object.entries(s || {}).map(([c, v]) => money(c, v)).join(' + ') || '—';
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const nice = iso => iso ? `${+iso.slice(8, 10)} ${MONTHS[+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}` : '';
+const short = iso => iso ? `${+iso.slice(8, 10)} ${MONTHS[+iso.slice(5, 7) - 1]}` : '';
+const time = iso => iso ? new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+const KIND = { transfer_in: 'Bank transfer in', card_settlement: 'Card settlement', card_purchase: 'Card purchase (out)', bank_fee: 'Bank fee', cash_withdrawal: 'Cash withdrawal', standing_order: 'Standing order', transfer_out: 'Transfer out', other_in: 'Other in', other_out: 'Other out', cash_deposit: 'Cash deposit' };
+const GROUPS = { paid: ['Paid, found on the bank', '#16a34a'], check: ['Found, but something to check', '#f59e0b'], missing: ['In the CRM, NOT on the bank', '#dc2626'], notInCrm: ['On the bank, NOT in the CRM', '#7c3aed'], open: ['Still to be paid (open balance)', '#2563eb'] };
+const CH = { transfer: 'Bank transfer', card: 'Card' };
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { ...opts, headers: { 'X-App-Token': TOKEN, ...(opts.json !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(opts.headers || {}) }, body: opts.json !== undefined ? JSON.stringify(opts.json) : opts.body });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && path !== '/api/login') { showLogin(data.error); throw new Error(data.error || 'Please log in again.'); }
+  if (!res.ok) { const e = new Error(data.error || `Error ${res.status}`); e.data = data; throw e; }
+  return data;
+}
+
+const S = { status: null, snapshot: null, statements: [], selected: new Set(JSON.parse(localStorage.getItem('pc_sel') || '[]')), check: null, checkId: null, filter: 'missing', channel: 'all', q: '', page: 'new', from: '', to: '' };
+const saveSel = () => localStorage.setItem('pc_sel', JSON.stringify([...S.selected]));
+
+/* ---------- login ---------- */
+let pinStep = false;
+async function showLogin(msg) {
+  $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); setPin(false);
+  const s = await api('/api/settings').catch(() => ({}));
+  $('#crmUrl').value = s.crmUrl || ''; if (!$('#username').value) $('#username').value = s.lastUsername || '';
+  $('#password').value = ''; $('#pin').value = '';
+  const e = $('#loginErr'); e.textContent = msg || ''; e.classList.toggle('hidden', !msg);
+  ($('#username').value ? $('#password') : $('#username')).focus();
+}
+function setPin(on) { pinStep = on; $('#step1').classList.toggle('hidden', on); $('#step2').classList.toggle('hidden', !on); $('#backBtn').classList.toggle('hidden', !on); if (on) $('#pin').focus(); }
+$('#backBtn').onclick = () => { setPin(false); $('#loginErr').classList.add('hidden'); };
+$('#loginForm').onsubmit = async ev => {
+  ev.preventDefault();
+  const btn = $('#loginBtn'); const err = $('#loginErr'); err.classList.add('hidden');
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Signing in…';
+  try {
+    const r = await api('/api/login', { method: 'POST', json: { crmUrl: $('#crmUrl').value, username: $('#username').value, password: $('#password').value, pin: pinStep ? $('#pin').value : undefined } });
+    if (r.needsPin) { $('#pinName').textContent = r.name || ''; setPin(true); return; }
+    $('#password').value = ''; $('#pin').value = '';
+    S.snapshot = r.snapshot; await startApp();
+  } catch (e) {
+    err.textContent = e.message; err.classList.remove('hidden');
+    if (pinStep && e.data && !e.data.needsPin) setPin(false);
+    if (pinStep) { $('#pin').value = ''; $('#pin').focus(); }
+  } finally { btn.disabled = false; btn.textContent = 'Sign in'; }
+};
+$('#logoutBtn').onclick = async () => { await api('/api/logout', { method: 'POST', json: {} }).catch(() => {}); S.check = null; showLogin('You are logged out.'); };
+
+/* ---------- shell ---------- */
+async function startApp() {
+  S.status = await api('/api/status');
+  if (!S.status.loggedIn) return showLogin();
+  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+  $('#userName').textContent = S.status.user.name; $('#avatar').textContent = (S.status.user.name || '?')[0].toUpperCase();
+  $('#ver').textContent = `Version ${S.status.version}`;
+  if (!S.snapshot) S.snapshot = await api('/api/snapshot').catch(() => null);
+  await loadStatements();
+  go('new');
+}
+function updatePull() { $('#pullInfo').textContent = S.snapshot ? `CRM data from ${time(S.snapshot.takenAt)}` : 'No CRM data'; }
+document.querySelectorAll('.side a').forEach(a => a.onclick = () => go(a.dataset.page));
+function go(page) {
+  S.page = page; document.querySelectorAll('.side a').forEach(a => a.classList.toggle('on', a.dataset.page === page));
+  updatePull(); closeDrawer();
+  ({ new: renderNew, statements: renderStatements, results: renderResults, history: renderHistory })[page]();
+}
+async function loadStatements() {
+  S.statements = await api('/api/statements');
+  const ids = new Set(S.statements.map(s => s.id));
+  for (const id of [...S.selected]) if (!ids.has(id)) S.selected.delete(id);
+  saveSel();
+}
+
+/* ---------- New check ---------- */
+function defaultPeriod() {
+  const sel = S.statements.filter(s => S.selected.has(s.id) && s.ok);
+  if (sel.length) return [sel.map(s => s.from).sort()[0], sel.map(s => s.to).sort().at(-1)];
+  const d = new Date(); const first = new Date(d.getFullYear(), d.getMonth() - 1, 1);
+  const iso = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+  return [iso(first), iso(d)];
+}
+function renderNew() {
+  if (!S.from || !S.to) [S.from, S.to] = defaultPeriod();
+  const sel = S.statements.filter(s => S.selected.has(s.id));
+  const okSel = sel.filter(s => s.ok);
+  const snap = S.snapshot;
+  $('#main').innerHTML = `
+  <div><h1>New check</h1><div class="sub">Add the bank statements, pull the payments from the CRM, pick the period. Then run the check.</div></div>
+  <div class="steps">
+    <div class="step ${okSel.length ? 'done' : ''}"><b>${okSel.length ? '✓' : '1'}</b><div>Bank statements<small>${okSel.length ? `${okSel.length} verified statement${okSel.length > 1 ? 's' : ''} selected` : 'Add a statement PDF'}</small></div></div>
+    <div class="step ${snap ? 'done' : ''}"><b>${snap ? '✓' : '2'}</b><div>CRM data<small>${snap ? `Pulled ${time(snap.takenAt)}` : 'Not pulled yet'}</small></div></div>
+    <div class="step done"><b>✓</b><div>Period<small>${nice(S.from)} – ${nice(S.to)}</small></div></div>
+    <div class="step"><b>4</b><div>Run check<small>${okSel.length && snap ? 'Ready' : 'Waiting'}</small></div></div>
+  </div>
+  <div class="row" style="align-items:flex-start;gap:16px">
+    <div class="card" style="flex:1.4;min-width:0">
+      <div class="row"><h3>Bank statements</h3><span class="sp"></span><span class="pill ${okSel.length ? 'g' : 'n'}">${okSel.length} of ${sel.length} selected verified</span></div>
+      <div class="drop" id="drop" style="margin:12px 0 4px">Drop statement PDFs here or <b style="color:#0f172a">click to browse</b><input type="file" id="fileIn" accept="application/pdf,.pdf" multiple class="hidden"></div>
+      <div id="uploading"></div>
+      ${S.statements.length ? S.statements.map(fileRow).join('') : '<p class="mut" style="margin-top:10px">No statements yet.</p>'}
+      <div class="note" style="margin-top:14px">Each statement is checked line by line: <b>opening balance + money in − money out = closing balance</b>, every line's balance must follow from the line before, and the bank's own totals must match. If one cent is off, the statement is refused and you see where.</div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:16px;min-width:300px">
+      <div class="card">
+        <div class="row"><h3>From the CRM</h3><span class="sp"></span><button class="btn sm" id="pullBtn">↻ Pull again</button></div>
+        ${snap ? `<table style="margin-top:8px">
+          <tr><td>Payments booked as Bank transfer</td><td class="num"><b>${snap.byMethod['Bank transfer'] || 0}</b></td></tr>
+          <tr><td>Payments booked as Card</td><td class="num"><b>${snap.byMethod['Card'] || 0}</b></td></tr>
+          <tr><td>Other payments (cash etc.)</td><td class="num"><b>${snap.payments - (snap.byMethod['Bank transfer'] || 0) - (snap.byMethod['Card'] || 0)}</b></td></tr>
+          <tr><td>Orders with an open balance</td><td class="num"><b>${snap.openOrders}</b></td></tr></table>
+          <p class="mut" style="margin-top:8px">All time, before choosing the period. Pulled ${time(snap.takenAt)} from ${esc(snap.company)}. Saved on this PC so every check shows what the CRM said at that moment.</p>` : '<p class="mut" style="margin-top:8px">Not pulled yet.</p>'}
+      </div>
+      <div class="card">
+        <h3>Period</h3>
+        <div class="row" style="margin-top:10px"><div style="flex:1"><label class="f" style="margin-top:0">From</label><input type="date" id="from" value="${S.from}"></div><div style="flex:1"><label class="f" style="margin-top:0">To</label><input type="date" id="to" value="${S.to}"></div></div>
+        <button class="btn link" id="fitBtn" style="margin-top:6px">Use the dates of the selected statements</button>
+        <p class="mut" style="margin-top:6px">CRM bank and card payments with a date in this period are checked.</p>
+      </div>
+      <div id="runErr" class="err hidden"></div>
+      <button class="btn or" id="runBtn" style="justify-content:center;padding:15px;font-size:16px" ${okSel.length && snap ? '' : 'disabled'}>Run check</button>
+    </div>
+  </div>`;
+  const drop = $('#drop'), fileIn = $('#fileIn');
+  drop.onclick = () => fileIn.click();
+  fileIn.onchange = () => upload([...fileIn.files]);
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+  drop.ondragleave = () => drop.classList.remove('over');
+  drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); upload([...e.dataTransfer.files]); };
+  document.querySelectorAll('[data-sel]').forEach(c => c.onchange = () => { c.checked ? S.selected.add(c.dataset.sel) : S.selected.delete(c.dataset.sel); saveSel(); renderNew(); });
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!confirmInline(b)) return; await api(`/api/statements/${b.dataset.del}`, { method: 'DELETE' }); S.selected.delete(b.dataset.del); saveSel(); await loadStatements(); renderNew(); });
+  document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { go('statements'); openStatement(b.dataset.view); });
+  $('#from').onchange = e => { S.from = e.target.value; };
+  $('#to').onchange = e => { S.to = e.target.value; };
+  $('#fitBtn').onclick = () => { S.from = S.to = ''; renderNew(); };
+  $('#pullBtn').onclick = async () => { const b = $('#pullBtn'); b.disabled = true; b.innerHTML = '<span class="spin" style="border-color:#0003;border-top-color:#0f172a"></span> Pulling…'; try { S.snapshot = await api('/api/pull', { method: 'POST', json: {} }); } catch (e) { alertBox(e.message); } renderNew(); updatePull(); };
+  $('#runBtn').onclick = runCheck;
+}
+function confirmInline(b) { if (b.dataset.sure) return true; b.dataset.sure = '1'; b.textContent = 'Sure? Click again'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Remove'; } }, 3000); return false; }
+function fileRow(s) {
+  return `<div class="file"><input type="checkbox" class="chk" data-sel="${s.id}" ${S.selected.has(s.id) ? 'checked' : ''} ${s.ok ? '' : 'disabled'} title="Use in the check">
+    <div class="pdf">PDF</div><div style="flex:1;min-width:0"><b style="word-break:break-all">${esc(s.file)}</b>
+    <div class="mut">${s.ok || s.account ? `Account ${esc(s.account)} (${esc(s.currency)}) · ${short(s.from)} – ${nice(s.to)} · ${s.pages} pages · ${s.lines} lines` : esc(s.error || 'Could not be read')}</div></div>
+    <div style="text-align:right">${s.ok ? `<div class="ok">✓ Verified</div><div class="mut">${money(s.currency, s.opening)} → ${fmt(s.closing)}</div>` : `<div class="bad">✗ Not verified</div><div class="mut">Not used</div>`}
+    <div><button class="btn link sm" data-view="${s.id}">View</button><button class="btn link sm" data-del="${s.id}">Remove</button></div></div></div>`;
+}
+async function upload(files) {
+  const box = $('#uploading');
+  for (const f of files) {
+    box.innerHTML = `<p class="mut" style="margin:8px 0">Reading ${esc(f.name)}…</p>`;
+    try {
+      const r = await api(`/api/statements?name=${encodeURIComponent(f.name)}`, { method: 'POST', body: f, headers: { 'Content-Type': 'application/pdf' } });
+      if (r.ok) S.selected.add(r.id);
+      if (!r.ok) alertBox(`${f.name}: ${r.error || (r.checks || []).filter(c => !c.ok).map(c => `${c.name}: ${c.detail}`).join(' · ')}`);
+    } catch (e) { alertBox(`${f.name}: ${e.message}`); }
+  }
+  saveSel(); await loadStatements(); S.from = S.to = ''; renderNew();
+}
+async function runCheck() {
+  const b = $('#runBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Checking…';
+  try {
+    const r = await api('/api/checks', { method: 'POST', json: { from: S.from, to: S.to, statementIds: [...S.selected] } });
+    await openCheck(r.id);
+  } catch (e) { const er = $('#runErr'); er.textContent = e.message; er.classList.remove('hidden'); b.disabled = false; b.textContent = 'Run check'; }
+}
+function alertBox(msg) {
+  $('#overlay').innerHTML = `<div class="shade" id="ash"></div><div class="card" style="position:fixed;top:20%;left:50%;transform:translateX(-50%);width:520px;z-index:30"><h3>Problem</h3><p style="margin:10px 0 16px;line-height:1.5">${esc(msg)}</p><button class="btn dark" id="aok">OK</button></div>`;
+  $('#aok').onclick = $('#ash').onclick = () => { $('#overlay').innerHTML = ''; };
+}
+
+/* ---------- Statements ---------- */
+let stmtOpen = null, stmtTab = 'transfer_in';
+function renderStatements() {
+  if (stmtOpen) return openStatement(stmtOpen);
+  $('#main').innerHTML = `<div><h1>Bank statements</h1><div class="sub">Every statement you added. Open one to see exactly what the program read from it.</div></div>
+  <div class="card">${S.statements.length ? `<table><tr><th>File</th><th>Account</th><th>Period</th><th class="num">Lines</th><th>Status</th><th>Added</th></tr>${S.statements.map(s => `<tr class="click" data-open="${s.id}"><td><b>${esc(s.file)}</b></td><td>${esc(s.account || '')} ${esc(s.currency || '')}</td><td>${s.from ? `${nice(s.from)} – ${nice(s.to)}` : ''}</td><td class="num">${s.lines ?? ''}</td><td>${s.ok ? '<span class="pill g">Verified</span>' : '<span class="pill r">Not verified</span>'}</td><td class="mut">${time(s.addedAt)}</td></tr>`).join('')}</table>` : '<div class="empty">No statements yet. Add them under New check.</div>'}</div>`;
+  document.querySelectorAll('[data-open]').forEach(r => r.onclick = () => openStatement(r.dataset.open));
+}
+async function openStatement(id) {
+  stmtOpen = id;
+  const s = await api(`/api/statements/${id}`);
+  const tx = s.transactions;
+  const shown = stmtTab === 'all' ? tx : tx.filter(t => t.kind === stmtTab);
+  const cnt = k => tx.filter(t => t.kind === k).length;
+  const mark = t => { let m = esc(t.description); for (const d of t.documentNumbers || []) m = m.split(esc(d.matchedText)).join(`<span class="mark">${esc(d.matchedText)}</span>`); return m; };
+  $('#main').innerHTML = `<div class="row"><div><button class="btn link" id="backS">‹ All statements</button><h1>${esc(s.file)}</h1><div class="sub">${s.account ? `${esc(s.name)} · account ${esc(s.account)} (${esc(s.currency)}) · ${nice(s.from)} – ${nice(s.to)} · ${s.pages} pages` : ''}</div></div></div>
+  ${s.error ? `<div class="err">${esc(s.error)}</div>` : ''}
+  ${s.account ? `<div class="tiles">
+    <div class="tile" style="border-left-color:#94a3b8"><div class="l">Opening balance</div><div class="v">${fmt(s.opening)}</div></div>
+    <div class="tile" style="border-left-color:#16a34a"><div class="l">Money in</div><div class="v" style="color:#15803d">+ ${fmt(s.totals.credit)}</div></div>
+    <div class="tile" style="border-left-color:#dc2626"><div class="l">Money out</div><div class="v" style="color:#b91c1c">− ${fmt(s.totals.debit)}</div></div>
+    <div class="tile" style="border-left-color:#94a3b8"><div class="l">Closing balance</div><div class="v">${fmt(s.closing)}</div></div>
+    <div class="tile" style="border-left-color:${s.ok ? '#16a34a' : '#dc2626'};background:${s.ok ? '#f0fdf4' : '#fef2f2'}"><div class="l">Result</div><div class="v ${s.ok ? 'ok' : 'bad'}" style="font-size:20px">${s.ok ? '✓ Verified' : '✗ Not verified'}</div></div>
+  </div>` : ''}
+  <div class="card"><h3>Checks</h3><table style="margin-top:6px">${s.checks.map(c => `<tr><td style="width:30px" class="${c.ok ? 'ok' : 'bad'}">${c.ok ? '✓' : '✗'}</td><td><b>${esc(c.name)}</b><div class="mut">${esc(c.detail)}</div></td></tr>`).join('')}</table></div>
+  ${tx.length ? `<div class="card" style="padding:8px 14px"><div class="row" style="padding:8px 0"><div class="tabs">
+    ${[['transfer_in', 'Bank transfers in'], ['card_settlement', 'Card settlements'], ['all', 'All lines']].map(([k, l]) => `<button class="tab ${stmtTab === k ? 'on' : ''}" data-st="${k}">${l} ${k === 'all' ? tx.length : cnt(k)}</button>`).join('')}</div><span class="sp"></span><span class="mut">Page numbers refer to the PDF</span></div>
+    <table><tr><th>Pg</th><th>Date</th><th>Value date</th><th>Type</th><th>Description on statement</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th></tr>
+    ${shown.map(t => `<tr><td class="mut">${t.page}</td><td>${short(t.tradeDate)}</td><td class="mut">${short(t.valueDate)}${t.cardDate ? `<br>swipe ${short(t.cardDate)}` : ''}</td><td><span class="pill ${t.kind === 'transfer_in' ? 'b' : t.kind === 'card_settlement' ? 'p' : 'n'}">${esc(KIND[t.kind] || t.kind)}</span></td><td style="max-width:420px">${mark(t)}</td><td class="num">${t.debit ? fmt(t.debit) : ''}</td><td class="num">${t.credit ? fmt(t.credit) : ''}</td><td class="num">${fmt(t.balance)}</td></tr>`).join('')}</table></div>` : ''}`;
+  $('#backS').onclick = () => { stmtOpen = null; renderStatements(); };
+  document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { stmtTab = b.dataset.st; openStatement(id); });
+}
+
+/* ---------- Results ---------- */
+async function openCheck(id) {
+  const c = await api(`/api/checks/${id}`);
+  S.check = c; S.checkId = id; S.filter = c.result.summary.missing.count ? 'missing' : c.result.summary.check.count ? 'check' : 'paid';
+  go('results');
+}
+function rowKey(r) { return r.id; }
+function renderResults() {
+  const c = S.check;
+  if (!c) { $('#main').innerHTML = `<div><h1>Results</h1></div><div class="card empty">No check opened. Run a new check, or open one from History.</div>`; return; }
+  const R = c.result; const sm = R.summary; const ticks = c.marks.ticks || {}; const notes = c.marks.notes || {};
+  $('#navCnt').textContent = sm.missing.count + sm.check.count + sm.notInCrm.count; $('#navCnt').classList.toggle('hidden', !(sm.missing.count + sm.check.count + sm.notInCrm.count));
+  const inChan = r => S.channel === 'all' || r.channel === S.channel;
+  const q = S.q.trim().toLowerCase();
+  const hay = r => [r.payment?.customerName, r.payment?.orderNumber, r.order?.number, r.line?.message, r.payment?.bookedBy, r.line?.description].join(' ').toLowerCase();
+  let rows = S.filter === 'all' ? R.rows : R.rows.filter(r => r.group === S.filter);
+  rows = rows.filter(inChan).filter(r => !q || hay(r).includes(q));
+  const open = R.openOrders.filter(o => !q || `${o.customerName} ${o.number}`.toLowerCase().includes(q));
+  const listForTick = S.filter === 'open' ? open.map(o => `open:${o.id}`) : rows.map(rowKey);
+  const tickedHere = listForTick.filter(k => ticks[k]).length;
+  const tile = (g) => { const [l, col] = GROUPS[g]; const s = sm[g]; return `<button class="tile ${S.filter === g ? 'sel' : ''}" style="border-left-color:${col}" data-f="${g}"><div class="l">${l}</div><div class="v">${s.count}</div><div class="s">${esc(sums(s.sums))}</div>${s.byChannel ? `<div class="s">${s.byChannel.transfer} bank · ${s.byChannel.card} card</div>` : ''}</button>`; };
+  $('#main').innerHTML = `
+  <div class="row"><div><h1>Check ${nice(R.from)} – ${nice(R.to)}</h1><div class="sub">Made ${time(R.createdAt)} by ${esc(c.createdBy)} · CRM data from ${time(R.snapshotTakenAt)} · ${R.accounts.length} statement${R.accounts.length > 1 ? 's' : ''} · ${R.bankLinesUsed} bank lines</div></div><span class="sp"></span>
+    <a class="btn" href="/report/${S.checkId}.html?t=${TOKEN}" target="_blank" rel="noopener">Report (print / PDF)</a>
+    <a class="btn" href="/report/${S.checkId}.html?t=${TOKEN}&paid=1" target="_blank" rel="noopener">Full report incl. paid</a>
+    <a class="btn dark" href="/report/${S.checkId}.xlsx?t=${TOKEN}">Save Excel</a></div>
+  ${R.warnings.map(w => `<div class="warnbox">⚠ ${esc(w)}</div>`).join('')}
+  <div class="tiles">${['paid', 'check', 'missing', 'notInCrm', 'open'].map(tile).join('')}</div>
+  <div class="card" style="padding:8px 14px">
+    <div class="row" style="padding:8px 0;flex-wrap:wrap">
+      <div class="tabs">${['all', 'transfer', 'card'].map(k => `<button class="tab ${S.channel === k ? 'on' : ''}" data-ch="${k}">${k === 'all' ? 'Bank + card' : CH[k]}</button>`).join('')}</div>
+      <input type="search" id="q" placeholder="Search customer, order, message…" value="${esc(S.q)}" style="width:280px;padding:7px 12px">
+      <span class="sp"></span><span class="mut">Ticked by you: ${tickedHere} of ${listForTick.length}</span></div>
+    ${S.filter === 'open' ? openTable(open, ticks, notes) : resultTable(rows, ticks, notes)}
+  </div>`;
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { S.filter = b.dataset.f; renderResults(); });
+  document.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { S.channel = b.dataset.ch; renderResults(); });
+  const qi = $('#q'); qi.oninput = () => { S.q = qi.value; clearTimeout(qi._t); qi._t = setTimeout(() => { renderResults(); const n = $('#q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
+  document.querySelectorAll('[data-tick]').forEach(cb => { cb.onclick = e => e.stopPropagation(); cb.onchange = () => setMark(cb.dataset.tick, { ticked: cb.checked }); });
+  document.querySelectorAll('[data-row]').forEach(tr => tr.onclick = () => openRow(tr.dataset.row));
+}
+function resultTable(rows, ticks, notes) {
+  if (!rows.length) return '<div class="empty">Nothing here.</div>';
+  return `<table><tr><th>Date</th><th>Method</th><th>Customer · order</th><th>Booked by</th><th class="num">Amount</th><th>Bank line</th><th>What it means</th><th>✓</th></tr>
+  ${rows.map(r => { const [cur, amt] = r.payment ? [r.payment.currency, r.payment.amount] : [r.line.currency, r.line.amount]; const bad = r.reasons.filter(x => !x.ok);
+    return `<tr class="click" data-row="${r.id}"><td class="d">${short(r.date)}</td><td><span class="pill ${r.channel === 'card' ? 'p' : 'b'}">${CH[r.channel]}</span></td>
+    <td><b>${esc(r.payment?.customerName || r.order?.customerName || '—')}</b><div class="mut">${esc(r.payment?.orderNumber || r.order?.number || 'No order')}</div></td>
+    <td>${esc(r.payment?.bookedBy || '')}</td><td class="num">${money(cur, amt)}</td>
+    <td class="mut" style="max-width:260px">${r.line ? `${short(r.line.tradeDate)} · ${fmt(r.line.amount)} · ${esc(r.line.message || r.line.description)}` : '— nothing close'}</td>
+    <td style="max-width:320px">${bad.length ? `<span class="${r.group === 'paid' ? '' : 'warn'}">${esc(bad[0].text)}</span>${bad.length > 1 ? ` <span class="mut">+${bad.length - 1} more</span>` : ''}` : `<span class="ok">✓ ${esc(r.evidence || r.reasons[0]?.text || 'OK')}</span>`}${r.todo ? `<div class="mut">${esc(r.todo)}</div>` : ''}${notes[r.id] ? `<div class="mut">📝 ${esc(notes[r.id])}</div>` : ''}</td>
+    <td><input type="checkbox" class="chk" data-tick="${r.id}" ${ticks[r.id] ? 'checked' : ''} title="Checked by me"></td></tr>`; }).join('')}</table>`;
+}
+function openTable(open, ticks, notes) {
+  if (!open.length) return '<div class="empty">No open orders.</div>';
+  return `<table><tr><th>Order date</th><th>Customer · order</th><th>Status</th><th class="num">Total</th><th class="num">Paid</th><th class="num">Credited</th><th class="num">Still to pay</th><th>Note</th><th>✓</th></tr>
+  ${open.map(o => `<tr><td class="d">${short(o.createdAt)}</td><td><b>${esc(o.customerName)}</b><div class="mut">${esc(o.number)}</div></td><td>${esc(o.status)}</td><td class="num">${money(o.currency, o.total)}</td><td class="num">${fmt(o.paid)}</td><td class="num">${o.credited ? fmt(o.credited) : ''}</td><td class="num"><b>${fmt(o.balance)}</b></td><td><input type="text" data-note="open:${o.id}" value="${esc(notes[`open:${o.id}`] || '')}" placeholder="Add a note" style="padding:5px 8px;min-width:160px"></td><td><input type="checkbox" class="chk" data-tick="open:${o.id}" ${ticks[`open:${o.id}`] ? 'checked' : ''}></td></tr>`).join('')}</table>`;
+}
+document.addEventListener('change', e => { const k = e.target?.dataset?.note; if (k && S.page === 'results') setMark(k, { note: e.target.value }); });
+async function setMark(key, change) {
+  try { S.check.marks = await api(`/api/checks/${S.checkId}/marks`, { method: 'POST', json: { key, ...change } }); } catch (e) { alertBox(e.message); }
+  if (!$('.drawer')) renderResults();
+}
+function closeDrawer() { $('#overlay').innerHTML = ''; }
+function openRow(id) {
+  const r = S.check.result.rows.find(x => x.id === id); if (!r) return;
+  const ticks = S.check.marks.ticks || {}; const notes = S.check.marks.notes || {};
+  const p = r.payment, l = r.line, o = r.order;
+  const pill = { paid: 'g', check: 'y', missing: 'r', notInCrm: 'p' }[r.group];
+  $('#overlay').innerHTML = `<div class="shade" id="dsh"></div><div class="drawer">
+    <div class="row"><span class="pill ${pill}" style="font-size:13px;padding:6px 12px">${GROUPS[r.group][0]}</span><span class="pill ${r.channel === 'card' ? 'p' : 'b'}">${CH[r.channel]}</span><span class="sp"></span><button class="btn sm" id="dclose">Close</button></div>
+    <h2 style="margin:14px 0 4px;font-size:20px">${esc(p?.customerName || o?.customerName || 'Bank line without CRM payment')}</h2><div class="mut">${esc(p?.orderNumber || o?.number || '')}</div>
+    <div class="card" style="margin-top:14px"><div class="mut">IN THE CRM</div>${p ? `<table class="kv" style="margin-top:6px">
+      <tr><td>Date</td><td>${nice(p.date)}</td></tr><tr><td>Method</td><td>${esc(p.method)}${p.onSite ? ' (on site)' : ''}</td></tr>
+      <tr><td>Amount</td><td><b>${money(p.currency, p.amount)}</b>${p.currency !== p.orderCurrency ? ` <span class="mut">(= ${money(p.orderCurrency, p.orderAmount)} on the order)</span>` : ''}</td></tr>
+      <tr><td>Booked by</td><td>${esc(p.bookedBy)} <span class="mut">${time(p.createdAt)}</span></td></tr>${p.reference ? `<tr><td>Reference</td><td>${esc(p.reference)}</td></tr>` : ''}
+      ${o ? `<tr><td>Order total</td><td>${money(o.currency, o.total)} · paid ${fmt(o.paid)} · open ${fmt(o.balance)}</td></tr>` : ''}</table>` : `<p style="margin-top:6px">${o ? `Order ${esc(o.number)} · total ${money(o.currency, o.total)} · paid ${fmt(o.paid)} · open ${fmt(o.balance)}` : 'No CRM payment for this bank line.'}</p>`}</div>
+    <div class="card" style="margin-top:12px"><div class="mut">ON THE BANK STATEMENT</div>${l ? `<table class="kv" style="margin-top:6px">
+      <tr><td>File</td><td>${esc(l.file)} · page ${l.page}</td></tr><tr><td>Date</td><td>${nice(l.tradeDate)}${l.cardDate ? ` · card swipe ${nice(l.cardDate)}` : ''}</td></tr>
+      <tr><td>Description</td><td>${esc(l.description)}</td></tr><tr><td>Bank ref</td><td>${esc(l.bankRef)}</td></tr><tr><td>Amount</td><td><b>${money(l.currency, l.amount)}</b></td></tr></table>` : '<p style="margin-top:6px">Nothing found.</p>'}</div>
+    <div class="card" style="margin-top:12px"><h3>Why the program thinks this</h3><table style="margin-top:6px">${r.reasons.map(x => `<tr><td style="width:26px" class="${x.ok ? 'ok' : 'bad'}">${x.ok ? '✓' : '✗'}</td><td>${esc(x.text)}</td></tr>`).join('')}</table>${r.todo ? `<p style="margin-top:10px"><b>What to do:</b> ${esc(r.todo)}</p>` : ''}</div>
+    <div class="card" style="margin-top:12px"><label class="row" style="cursor:pointer"><input type="checkbox" class="chk" id="dtick" ${ticks[r.id] ? 'checked' : ''}><b>Checked by me</b>${ticks[r.id] ? `<span class="mut">${esc(ticks[r.id].by)} · ${time(ticks[r.id].at)}</span>` : ''}</label>
+      <label class="f">Note</label><textarea id="dnote" placeholder="E.g. asked Ramon to correct it">${esc(notes[r.id] || '')}</textarea>
+      <p class="mut" style="margin-top:8px">This program does not change the CRM. Staff fix it there; the next check will show it as solved.</p></div>
+  </div>`;
+  $('#dclose').onclick = $('#dsh').onclick = () => { closeDrawer(); renderResults(); };
+  $('#dtick').onchange = e => setMark(r.id, { ticked: e.target.checked });
+  $('#dnote').onchange = e => setMark(r.id, { note: e.target.value });
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('.drawer')) { closeDrawer(); renderResults(); } });
+
+/* ---------- History ---------- */
+async function renderHistory() {
+  const list = await api('/api/checks');
+  $('#main').innerHTML = `<div><h1>History</h1><div class="sub">Every check made on this PC, with your ticks and notes.</div></div>
+  <div class="card">${list.length ? `<table><tr><th>Period</th><th>Made</th><th>By</th><th class="num">Paid</th><th class="num">To check</th><th class="num">Not on bank</th><th class="num">Not in CRM</th><th class="num">Still to pay</th><th class="num">Ticked</th><th></th></tr>
+  ${list.map(c => `<tr class="click" data-c="${c.id}"><td><b>${nice(c.from)} – ${nice(c.to)}</b></td><td>${time(c.createdAt)}</td><td>${esc(c.createdBy)}</td><td class="num">${c.summary.paid.count}</td><td class="num">${c.summary.check.count}</td><td class="num">${c.summary.missing.count}</td><td class="num">${c.summary.notInCrm.count}</td><td class="num">${c.summary.open.count}</td><td class="num">${c.ticked}</td><td><button class="btn link sm" data-cdel="${c.id}">Remove</button></td></tr>`).join('')}</table>` : '<div class="empty">No checks yet.</div>'}</div>`;
+  document.querySelectorAll('[data-c]').forEach(r => r.onclick = () => openCheck(r.dataset.c));
+  document.querySelectorAll('[data-cdel]').forEach(b => b.onclick = async e => { e.stopPropagation(); if (!confirmInline(b)) return; await api(`/api/checks/${b.dataset.cdel}`, { method: 'DELETE' }); if (S.checkId === b.dataset.cdel) S.check = null; renderHistory(); });
+}
+
+/* ---------- start ---------- */
+(async () => {
+  if (!TOKEN) { document.body.innerHTML = '<div class="empty">Open the Payment Checker from its program window.</div>'; return; }
+  try { const st = await api('/api/status'); if (st.loggedIn) await startApp(); else showLogin(); }
+  catch (e) { document.body.innerHTML = `<div class="empty">The Payment Checker is not running. Start it again from its program.<br><span class="mut">${esc(e.message)}</span></div>`; }
+})();
+</script>
+</body></html>

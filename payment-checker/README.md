@@ -6,12 +6,37 @@ statement. It only reads: it never changes anything in the CRM.
 
 No AI and no internet are used to read statements. Everything is plain code.
 
-## Status
+## Using the program
 
-- [x] Read Trustbank Amanah statement PDFs (step 1 below)
-- [ ] Sign in with a CRM admin login and pull payments (read-only)
-- [ ] Match bank lines to CRM payments
-- [ ] Results screens and PDF / Excel report (see mockups)
+Double-click `AxdrelPaymentChecker.exe`. A small window opens (keep it open)
+and the program appears in your web browser.
+
+1. Sign in with your CRM username, password and 4-digit code. Only Admin
+   accounts get in. The program then reads the CRM data (read-only).
+2. **New check**: drop the statement PDFs in. Each one is verified to the cent.
+3. Pick the period and press **Run check**.
+4. **Results**: paid, something to check, in the CRM but not on the bank,
+   on the bank but not in the CRM, and still to be paid. Click a row to see
+   why, tick it off and add a note.
+5. **Report (print / PDF)** or **Save Excel** for the person checking.
+
+Bank transfers are matched to incoming SWIFT SNEP lines, card payments to the
+card terminal "Settlement Entry" lines (by swipe date and amount).
+Checks, ticks and notes are saved on the PC in
+`%LOCALAPPDATA%\AxdrelPaymentChecker`. The CRM password is never stored.
+
+The CRM is only ever called to log in, read `/api/state` and log out.
+
+## Building the .exe
+
+```
+npm install
+node build/build.mjs          # dist/AxdrelPaymentChecker.exe
+```
+
+The .exe is Node.js's own `node.exe` (same version as the one building it,
+checked against nodejs.org's SHA-256) with the bundled program inside, as a
+Node single executable application.
 
 ## How a statement is read
 

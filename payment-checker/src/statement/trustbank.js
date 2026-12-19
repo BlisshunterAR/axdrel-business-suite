@@ -262,6 +262,10 @@ function finishDescription(t) {
   else { t.type = text; t.bankRef = ''; t.message = ''; }
   t.kind = classify(t);
   t.documentNumbers = findDocumentNumbers(t.message);
+  // Card terminal settlements carry the day of the swipe: "POS Purchase ref.635100902227-17/12/26@".
+  const card = /ref\.(\d+)-(\d{2})\/(\d{2})\/(\d{2})@?/.exec(t.message);
+  t.cardDate = t.kind === 'card_settlement' && card ? parseDmy(`${card[2]}/${card[3]}/20${card[4]}`) : null;
+  t.cardRef = t.kind === 'card_settlement' && card ? card[1] : '';
 }
 
 // The bank prints the payer's message twice ("tbv Santokhi A tbv Santokhi A").

@@ -6,6 +6,11 @@
 // The statement reader works only on this text data, never on the PDF itself.
 
 import { getDocument, Util } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import * as pdfjsWorker from 'pdfjs-dist/legacy/build/pdf.worker.mjs';
+
+// Run pdf.js's worker code in this same process (no separate worker file),
+// so the program works as one single .exe.
+globalThis.pdfjsWorker ??= pdfjsWorker;
 
 /**
  * @param {Uint8Array|Buffer} bytes  the PDF file
