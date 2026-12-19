@@ -71,7 +71,8 @@ table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11px;colo
 .n{text-align:right;white-space:nowrap}.m{color:#64748b;font-size:11px}.ok{font-size:15px;text-align:center}.warn{background:#fef3c7;padding:6px 10px;border-radius:6px;margin:4px 0}
 .bar{position:sticky;top:0;background:#fff;padding:8px 0;margin-bottom:8px;border-bottom:1px solid #e2e8f0}.bar button{font-size:14px;padding:8px 16px;border-radius:8px;border:0;background:#0f1b33;color:#fff;font-weight:700;cursor:pointer}
 @media print{.bar{display:none}body{margin:10mm}tr{page-break-inside:avoid}}
-</style></head><body><div class="bar"><button onclick="window.print()">Print / Save as PDF</button></div>
+</style></head><body><div class="bar"><button id="pdfBtn">Save as PDF</button> <button onclick="window.print()" style="background:#e2e8f0;color:#0f172a">Print</button><span id="pdfMsg" style="margin-left:12px;color:#15803d"></span></div>
+<script>document.getElementById('pdfBtn').onclick=async()=>{if(window.paymentChecker){const r=await window.paymentChecker.savePdf();if(r&&r.ok)document.getElementById('pdfMsg').textContent='Saved: '+r.filePath;}else window.print();};</script>
 <h1>Payment check, ${esc(nice(check.from))} to ${esc(nice(check.to))}</h1>
 <p class="m">${esc(check.company || '')} · CRM data from ${esc(check.snapshotTakenAt.replace('T', ' ').slice(0, 16))} · ${check.accounts.map(a => `${esc(a.account)} ${esc(a.currency)} (${esc(a.from)} to ${esc(a.to)})`).join(', ')} · all statement balances verified</p>
 ${check.warnings.map(w => `<div class="warn">${esc(w)}</div>`).join('')}

@@ -13,7 +13,7 @@ import { buildSnapshot } from '../crm/snapshot.js';
 import { runCheck } from '../match/match.js';
 import { reportHtml, reportXlsx } from '../report/report.js';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 export const DEFAULT_CRM_URL = 'https://axdrel-crm-ricks.vercel.app';
 
 export function dataDir() {

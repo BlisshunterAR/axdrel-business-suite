@@ -8,8 +8,9 @@ No AI and no internet are used to read statements. Everything is plain code.
 
 ## Using the program
 
-Double-click `AxdrelPaymentChecker.exe`. A small window opens (keep it open)
-and the program appears in your web browser.
+Double-click `AxdrelPaymentChecker.exe`. The program opens in its own window
+(no browser, no command window). The first start takes a few seconds while
+Windows unpacks it.
 
 1. Sign in with your CRM username, password and 4-digit code. Only Admin
    accounts get in. The program then reads the CRM data (read-only).
@@ -31,12 +32,12 @@ The CRM is only ever called to log in, read `/api/state` and log out.
 
 ```
 npm install
-node build/build.mjs          # dist/AxdrelPaymentChecker.exe
+npm run build                 # dist-desktop/AxdrelPaymentChecker.exe (desktop app, own window)
 ```
 
-The .exe is Node.js's own `node.exe` (same version as the one building it,
-checked against nodejs.org's SHA-256) with the bundled program inside, as a
-Node single executable application.
+The desktop app is an Electron window around the same program; electron-builder
+makes one portable .exe. `npm run build:console` still makes the older version
+that opens in the web browser with a command window.
 
 ## How a statement is read
 

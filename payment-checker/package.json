@@ -1,10 +1,12 @@
 {
   "name": "axdrel-payment-checker",
-  "version": "0.1.0",
+  "version": "1.1.0",
   "description": "Offline checker: proves which CRM bank payments really arrived on the bank statement. Read-only, no AI, no internet.",
   "main": "src/index.js",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "build": "node build/build-desktop.mjs",
+    "build:console": "node build/build.mjs"
   },
   "license": "UNLICENSED",
   "dependencies": {
@@ -16,6 +18,8 @@
     "read-statement": "bin/read-statement.js"
   },
   "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
     "esbuild": "0.28.2",
     "postject": "1.0.0-alpha.6",
     "resedit": "3.1.1"

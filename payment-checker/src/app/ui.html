@@ -11,7 +11,7 @@ button{cursor:pointer}
 .logo i{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#f97316,#7c3aed);display:inline-block;flex:none}
 .pill{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;display:inline-block}
 .g{background:#dcfce7;color:#15803d}.y{background:#fef3c7;color:#b45309}.r{background:#fee2e2;color:#b91c1c}.b{background:#dbeafe;color:#1d4ed8}.n{background:#e2e8f0;color:#334155}.p{background:#ede9fe;color:#6d28d9}
-.btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:9px;font-weight:700;background:#e2e8f0;border:0;white-space:nowrap}
+.btn{text-decoration:none;color:#0f172a;display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:9px;font-weight:700;background:#e2e8f0;border:0;white-space:nowrap}
 .btn:hover{filter:brightness(.96)}.btn:disabled{opacity:.5;cursor:default}
 .btn.dark{background:#0f1b33;color:#fff}.btn.or{background:#f97316;color:#fff}.btn.sm{padding:6px 10px;font-size:13px}.btn.link{background:none;padding:4px 6px;color:#1d4ed8}
 .card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px}
@@ -349,7 +349,7 @@ function renderResults() {
   const tile = (g) => { const [l, col] = GROUPS[g]; const s = sm[g]; return `<button class="tile ${S.filter === g ? 'sel' : ''}" style="border-left-color:${col}" data-f="${g}"><div class="l">${l}</div><div class="v">${s.count}</div><div class="s">${esc(sums(s.sums))}</div>${s.byChannel ? `<div class="s">${s.byChannel.transfer} bank · ${s.byChannel.card} card</div>` : ''}</button>`; };
   $('#main').innerHTML = `
   <div class="row"><div><h1>Check ${nice(R.from)} – ${nice(R.to)}</h1><div class="sub">Made ${time(R.createdAt)} by ${esc(c.createdBy)} · CRM data from ${time(R.snapshotTakenAt)} · ${R.accounts.length} statement${R.accounts.length > 1 ? 's' : ''} · ${R.bankLinesUsed} bank lines</div></div><span class="sp"></span>
-    <a class="btn" href="/report/${S.checkId}.html?t=${TOKEN}" target="_blank" rel="noopener">Report (print / PDF)</a>
+    <a class="btn" href="/report/${S.checkId}.html?t=${TOKEN}" target="_blank" rel="noopener">Report (PDF / print)</a>
     <a class="btn" href="/report/${S.checkId}.html?t=${TOKEN}&paid=1" target="_blank" rel="noopener">Full report incl. paid</a>
     <a class="btn dark" href="/report/${S.checkId}.xlsx?t=${TOKEN}">Save Excel</a></div>
   ${R.warnings.map(w => `<div class="warnbox">⚠ ${esc(w)}</div>`).join('')}
