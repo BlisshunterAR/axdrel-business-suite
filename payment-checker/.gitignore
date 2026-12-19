@@ -1,0 +1,7 @@
+node_modules/
+*.pdf
+out/
+dist/
+dist-desktop/
+app-build/
+build/.cache/
